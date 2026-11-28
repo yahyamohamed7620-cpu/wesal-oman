@@ -8,7 +8,7 @@ from db import get_conn, init_db, hash_password
 # كلمة سر الأدمن والإيميل ممكن تتحدد من إعدادات الاستضافة (Environment Variables)
 # عشان تبقى آمنة. لو متحددتش بتستخدم القيم الافتراضية التجريبية.
 ADMIN = {
-    "name": "المالك",
+    "name": "يحيى",
     "email": os.environ.get("ADMIN_EMAIL", "admin@wesal.om"),
     "phone": "0000",
     "password": os.environ.get("ADMIN_PASSWORD", "admin123"),
