@@ -1498,7 +1498,7 @@ function renderFooter(){
   if ($("#ftr")) return;
   const f=document.createElement("footer"); f.id="ftr";
   f.innerHTML=`<div class="logo" style="font-size:26px;font-weight:800;justify-content:center;color:#fff;display:flex;gap:6px;align-items:center">
-      <span>🛒</span><span><span style="color:#fff">Dinar</span><span style="color:var(--gold)">Hub</span></span></div>
+      <img src="/logo.png" alt="وصال Wesal" style="height:36px;vertical-align:middle"><span><span style="color:#fff">وصال</span> <span style="color:var(--gold)">Wesal</span></span></div>
     <p>Your Business. One Hub. — منصة واحدة.. كل فرص التجارة في مكان واحد</p>
     <p>© وصال Wesal 2026</p>`;
   document.body.appendChild(f);
@@ -1508,7 +1508,7 @@ function renderFooter(){
 let PSTORE = { ref:"", products:[], cart:{} };
 async function renderRefStore(ref){
   app.innerHTML = `<section class="hero" style="padding:30px 16px"><div class="hero-in" style="grid-template-columns:1fr;max-width:900px;text-align:center"><div>
-    <div class="logo" style="font-size:30px;font-weight:800;justify-content:center;color:#fff;display:flex;gap:6px;margin-bottom:8px"><span>🛒</span><span><span>Dinar</span><span style="color:var(--gold)">Hub</span></span></div>
+    <div class="logo" style="font-size:30px;font-weight:800;justify-content:center;color:#fff;display:flex;gap:6px;margin-bottom:8px"><img src="/logo.png" alt="وصال Wesal" style="height:36px;vertical-align:middle"><span><span style="color:#fff">وصال</span> <span style="color:var(--gold)">Wesal</span></span></div>
     <div id="refStoreHead" class="muted" style="color:#fff">...</div>
   </div></div></section>
   <section class="wrap" style="max-width:1100px;margin:auto;padding:20px 16px"><div id="refGrid"><div class="empty">جارِ التحميل...</div></div></section>`;
