@@ -17,9 +17,12 @@ DB_PATH = os.path.join(_DATA_DIR, "ecomerg.db")
 
 
 def get_conn():
-    conn = sqlite3.connect(DB_PATH)
+    # timeout=15: لو قاعدة البيانات مقفولة باتصال تاني، استنى لحد 15 ثانية
+    # بدل ما ترمي خطأ "database is locked" على طول.
+    conn = sqlite3.connect(DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 15000")
     return conn
 
 
@@ -44,6 +47,7 @@ CREATE TABLE IF NOT EXISTS groups (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     name        TEXT UNIQUE NOT NULL,
     leader_id   INTEGER,                 -- قائد المجموعة (يشوف كل أرقامها)
+    code_prefix TEXT,                    -- بادئة كود الأوردر للمجموعة (مثال: OF / KM / WB)
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -90,10 +94,12 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_address TEXT NOT NULL,
     governorate   TEXT,
     area          TEXT,                  -- المدينة/المنطقة
-    zone          TEXT,                  -- المحافظة (خط التوصيل)
+    zone          TEXT,                  -- التقسيمة (خط التوصيل)
     delivery      REAL NOT NULL DEFAULT 0,-- سعر التوصيل
     total         REAL NOT NULL,         -- إجمالي سعر بيع المنتجات (بدون توصيل)
     commission    REAL NOT NULL,         -- إجمالي ربح المسوّق من الطلب
+    notes         TEXT,                  -- ملاحظات العميل (اختيارية)
+    margin        REAL NOT NULL DEFAULT 0, -- هامش ربح المسوّق (دروبشيبينج) بالدينار
     status        TEXT NOT NULL DEFAULT 'pending',  -- pending | confirmed | shipped | delivered | cancelled
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -142,6 +148,20 @@ CREATE TABLE IF NOT EXISTS sessions (
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS settings (
+    k  TEXT PRIMARY KEY,
+    v  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS suppliers (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL,
+    phone       TEXT,
+    company     TEXT,
+    notes       TEXT,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 
@@ -162,6 +182,8 @@ def migrate(conn):
     add("orders", "area", "TEXT")
     add("orders", "zone", "TEXT")
     add("orders", "delivery", "REAL NOT NULL DEFAULT 0")
+    add("orders", "notes", "TEXT")
+    add("orders", "margin", "REAL NOT NULL DEFAULT 0")  # هامش ربح المسوّق (دروبشيبينج) بالدينار
     add("products", "wholesale_price", "REAL NOT NULL DEFAULT 0")
     add("products", "sell_price", "REAL NOT NULL DEFAULT 0")
     add("products", "offers", "TEXT NOT NULL DEFAULT '[]'")
@@ -169,6 +191,16 @@ def migrate(conn):
     add("products", "code", "TEXT")
     add("order_items", "wholesale", "REAL NOT NULL DEFAULT 0")
     add("groups", "leader_id", "INTEGER")
+    add("groups", "code_prefix", "TEXT")
+    add("products", "supplier_id", "INTEGER")   # المورّد
+    add("users", "ref_code", "TEXT")            # كود الإحالة للأفيليت
+    add("orders", "via_ref", "INTEGER NOT NULL DEFAULT 0")  # الأوردر جه عبر رابط الإحالة؟
+
+    # توليد كود إحالة لأي مسوّق لسه ملوش
+    import secrets as _secrets
+    for r in conn.execute("SELECT id FROM users WHERE role='marketer' AND (ref_code IS NULL OR ref_code='')").fetchall():
+        conn.execute("UPDATE users SET ref_code=? WHERE id=?",
+                     (_secrets.token_hex(4).upper(), r["id"]))
 
     # تعبئة التسعير الجديد للمنتجات القديمة من الحقول القديمة
     conn.execute("UPDATE products SET sell_price=min_price WHERE sell_price=0 AND min_price>0")
@@ -184,10 +216,12 @@ def migrate(conn):
 
 def init_db():
     conn = get_conn()
-    conn.executescript(SCHEMA)
-    migrate(conn)
-    conn.commit()
-    conn.close()
+    try:
+        conn.executescript(SCHEMA)
+        migrate(conn)
+        conn.commit()
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":

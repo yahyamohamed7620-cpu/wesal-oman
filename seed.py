@@ -8,8 +8,8 @@ from db import get_conn, init_db, hash_password
 # كلمة سر الأدمن والإيميل ممكن تتحدد من إعدادات الاستضافة (Environment Variables)
 # عشان تبقى آمنة. لو متحددتش بتستخدم القيم الافتراضية التجريبية.
 ADMIN = {
-    "name": "يحيى",
-    "email": os.environ.get("ADMIN_EMAIL", "admin@wesal.om"),
+    "name": "المالك",
+    "email": os.environ.get("ADMIN_EMAIL", "admin@kuwaitmarket.local"),
     "phone": "0000",
     "password": os.environ.get("ADMIN_PASSWORD", "admin123"),
     "role": "owner",
@@ -17,7 +17,7 @@ ADMIN = {
 
 DEMO_MARKETER = {
     "name": "مسوّق تجريبي",
-    "email": "marketer@wesal.om",
+    "email": "marketer@kuwaitmarket.local",
     "phone": "1111",
     "password": "demo123",
     "role": "marketer",
@@ -43,6 +43,15 @@ PRODUCTS = [
 def seed():
     init_db()
     conn = get_conn()
+    try:
+        _seed_rows(conn)
+        conn.commit()
+    finally:
+        conn.close()
+    print("Seed done.")
+
+
+def _seed_rows(conn):
     cur = conn.cursor()
 
     for u in (ADMIN, DEMO_MARKETER):
@@ -63,12 +72,6 @@ def seed():
                    VALUES (?,?,?,?,?,?,?,?)""",
                 (name, desc, cat, img, wholesale, sell, _json.dumps(offers, ensure_ascii=False), stock),
             )
-
-    conn.commit()
-    conn.close()
-    print("Seed done.")
-    print("Admin   login:", ADMIN["email"], "/", ADMIN["password"])
-    print("Marketer login:", DEMO_MARKETER["email"], "/", DEMO_MARKETER["password"])
 
 
 if __name__ == "__main__":

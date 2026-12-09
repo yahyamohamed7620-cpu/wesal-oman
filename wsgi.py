@@ -1,5 +1,5 @@
 """
-محوّل WSGI لتشغيل وصال Wesal على استضافات WSGI زي PythonAnywhere.
+محوّل WSGI لتشغيل Wesal على استضافات WSGI زي PythonAnywhere.
 بيعيد استخدام نفس منطق التوجيه والـ API الموجود في app.py، من غير أي تكرار.
 
 على PythonAnywhere: في تبويب Web، خلّي ملف الـ WSGI يستورد التطبيق من هنا:
@@ -38,8 +38,9 @@ SEC_HEADERS = [
     ("Referrer-Policy", "no-referrer"),
     ("Strict-Transport-Security", "max-age=31536000; includeSubDomains"),
     ("Content-Security-Policy",
-     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-     "script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"),
+     "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; "
+     "script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; "
+     "frame-src https://drive.google.com https://docs.google.com https://*.google.com https://*.googleusercontent.com https://www.youtube.com https://youtube.com"),
 ]
 
 _STATIC_REAL = os.path.realpath(STATIC_DIR)
